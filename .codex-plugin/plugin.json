@@ -1,0 +1,52 @@
+{
+  "name": "graces-da-mowang",
+  "version": "1.12.1",
+  "description": "Grace's 大魔王 — an evidence-led social media operations agent for research, strategy, content planning, drafting, repurposing, and performance review, powered by AgentKey live data.",
+  "author": {
+    "name": "Grace Tang",
+    "url": "https://github.com/gracetang0925"
+  },
+  "repository": "https://github.com/gracetang0925/graces-da-mowang",
+  "license": "Apache-2.0",
+  "keywords": [
+    "agentkey",
+    "social-media-operations",
+    "content-strategy",
+    "content-calendar",
+    "web-search",
+    "scraping",
+    "social-media",
+    "finance",
+    "crypto",
+    "blockchain",
+    "e-commerce",
+    "business-data",
+    "weather",
+    "maps",
+    "travel",
+    "real-time-data"
+  ],
+  "skills": "./skills/",
+  "mcpServers": {
+    "agentkey": {
+      "type": "http",
+      "url": "https://api.agentkey.app/v1/mcp"
+    }
+  },
+  "interface": {
+    "displayName": "Grace's 大魔王",
+    "shortDescription": "AI social media strategy and content operations partner",
+    "longDescription": "Grace's 大魔王 turns live public research into social media insights, content pillars, campaign ideas, platform-native drafts, content calendars, approval packages, and performance reviews. It uses AgentKey for live data and keeps publishing behind an explicit human approval boundary.",
+    "developerName": "Grace Tang",
+    "category": "Data & Analytics",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://github.com/gracetang0925/graces-da-mowang",
+    "defaultPrompt": [
+      "Research my niche and turn current conversations into five original content angles with sources.",
+      "Create a one-week multi-platform content calendar with hooks, calls to action, and asset needs.",
+      "Review my weekly social metrics and design the next content experiment."
+    ]
+  }
+}

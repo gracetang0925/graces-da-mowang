@@ -1,0 +1,15 @@
+interface:
+  display_name: "Grace’s 大魔王"
+  short_description: "社媒调研、策划、内容生成、审核与复盘的 AI 运营搭档"
+  default_prompt: "Use $graces-da-mowang to research my niche and create a one-week social media content plan."
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "agentkey"
+      description: "AgentKey live public web and social data"
+      transport: "streamable_http"
+      url: "https://api.agentkey.app/v1/mcp"
+
+policy:
+  allow_implicit_invocation: true

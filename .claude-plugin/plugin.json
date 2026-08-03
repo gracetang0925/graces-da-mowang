@@ -1,0 +1,39 @@
+{
+  "name": "graces-da-mowang",
+  "version": "1.12.1",
+  "description": "Grace's 大魔王 — an evidence-led social media operations agent for research, strategy, content planning, drafting, repurposing, and performance review, powered by AgentKey live data.",
+  "author": {
+    "name": "Grace Tang",
+    "url": "https://github.com/gracetang0925"
+  },
+  "repository": "https://github.com/gracetang0925/graces-da-mowang",
+  "license": "Apache-2.0",
+  "keywords": [
+    "agentkey",
+    "social-media-operations",
+    "content-strategy",
+    "content-calendar",
+    "web-search",
+    "scraping",
+    "social-media",
+    "finance",
+    "crypto",
+    "blockchain",
+    "e-commerce",
+    "business-data",
+    "weather",
+    "maps",
+    "travel",
+    "real-time-data"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "userConfig": {
+    "AGENTKEY_API_KEY": {
+      "title": "AgentKey API Key",
+      "description": "AgentKey powers live public data for Grace's 大魔王. Get a key at https://console.agentkey.app/",
+      "type": "string",
+      "sensitive": true
+    }
+  }
+}

@@ -1,0 +1,14 @@
+AgentKey Skill
+Copyright 2026 Chainbase Labs
+
+Grace's 大魔王 modifications
+Copyright 2026 Grace Tang
+
+This distribution adds a social media operations agent layer and customized
+documentation while retaining AgentKey as the live-data and authentication
+backend. AgentKey and its related trademarks remain the property of their
+respective owners. This is an independent community distribution and is not
+an official Chainbase Labs product.
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.

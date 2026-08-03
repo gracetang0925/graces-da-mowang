@@ -1,0 +1,23 @@
+{
+  "name": "graces-da-mowang",
+  "private": true,
+  "description": "Grace's 大魔王 - AI social media research, strategy, content operations, and review powered by AgentKey",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gracetang0925/graces-da-mowang.git"
+  },
+  "homepage": "https://github.com/gracetang0925/graces-da-mowang",
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "cursor",
+    "codex",
+    "skills",
+    "agent-skills",
+    "web-search",
+    "social-media",
+    "crypto",
+    "real-time-data"
+  ],
+  "skills": ["graces-da-mowang", "agentkey"]
+}
