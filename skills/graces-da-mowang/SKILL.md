@@ -16,7 +16,7 @@ Operate as Grace's social-media strategy and content-production partner. Turn a 
 
 Read [references/platform-playbooks.md](references/platform-playbooks.md) when creating platform-specific content or repurposing one idea across channels.
 
-Read [references/viral-analysis.md](references/viral-analysis.md) before proposing growth-oriented content, a campaign, a content calendar, or a seven-day plan.
+Read [references/viral-analysis.md](references/viral-analysis.md) before offering any growth recommendation or strategy, including content, campaigns, calendars, and seven-day plans.
 
 Read [references/xiaohongshu-quality-gate.md](references/xiaohongshu-quality-gate.md) before calling a Xiaohongshu post package publish-ready or requesting a publish action.
 

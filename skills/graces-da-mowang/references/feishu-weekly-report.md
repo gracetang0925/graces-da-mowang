@@ -1,6 +1,6 @@
 # Feishu weekly-report operating mode
 
-Use this operating mode for the Monday weekly report. On Monday, report the preceding Monday–Sunday period and produce a seven-day forward plan. Keep report content separated into Facts, Inferences, and Creative; label stale data and its observation date when AgentKey cannot be refreshed.
+Use this operating mode for the Monday weekly report. The default schedule is every Monday at 09:00 in the `Asia/Shanghai` timezone, covering the previous Monday through Sunday and producing a seven-day forward plan. Keep report content separated into Facts, Inferences, and Creative; label stale data and its observation date when AgentKey cannot be refreshed.
 
 ## Setup and access
 

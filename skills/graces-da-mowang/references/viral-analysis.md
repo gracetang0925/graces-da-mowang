@@ -1,6 +1,6 @@
 # Viral-analysis contract
 
-Use this before creating growth-oriented content, campaigns, content calendars, or a seven-day plan. Start with comparable-post research; if live research cannot run, say why before offering any ideas and label all resulting evidence as stale or unavailable.
+Use this before offering any growth recommendation or strategy, including growth-oriented content, campaigns, content calendars, and seven-day plans. Start with comparable-post research; if live research cannot run, say why before offering a recommendation or idea and label the evidence as stale or unavailable.
 
 ## Research record
 
@@ -16,10 +16,10 @@ If AgentKey data was not refreshed during this request, label the research **Sta
 
 ## Required output
 
-Deliver, in this order:
+Every growth response must contain these explicit sections in this order, including when research cannot run:
 
-1. **Facts** — the comparable-sample table and cited observed signals.
-2. **Inferences** — reusable patterns, confidence, limitations, and the testable hypothesis; do not claim causation from correlation.
-3. **Creative** — original hooks, content ideas, or the seven-day plan derived from the inference. Distinguish proposed ideas from observed examples and never copy a source's wording.
+1. **Facts** — the comparable-sample table and cited observed signals. If research is unavailable or stale, state that status, its observation or attempted-research date, and the reason.
+2. **Inferences** — reusable patterns, confidence, limitations, and the testable hypothesis; do not claim causation from correlation. If no usable evidence exists, state that no evidence-backed inference can be made; otherwise bound the inference to the available evidence.
+3. **Creative** — original hooks, content ideas, or the seven-day plan derived from the inference. When research is unavailable or stale, include only material explicitly labelled `draft` or `hypothesis`. Distinguish proposed ideas from observed examples and never copy a source's wording.
 
 When fewer than 12 samples are publicly available, state the count, reason, and confidence reduction. Continue only with a clearly constrained recommendation; do not imply the sample is representative.
