@@ -52,6 +52,8 @@ class UrllibTransport:
             with urlopen(request, timeout=timeout) as result:  # nosec B310 - Feishu URL is fixed by client calls
                 raw = result.read().decode("utf-8")
                 return HttpResponse(result.status, json.loads(raw) if raw else {})
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise FeishuApiError("Feishu response was malformed") from exc
         except HTTPError as exc:
             raw = exc.read().decode("utf-8", errors="replace")
             try:

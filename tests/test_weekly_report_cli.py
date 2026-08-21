@@ -6,6 +6,7 @@ import subprocess
 import sys
 import unittest
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).parents[1]
@@ -102,6 +103,38 @@ class WeeklyReportCliTests(unittest.TestCase):
             self.assertEqual(status["action"], "created")
             self.assertEqual(status["backup_path"], str(expected_backup))
             self.assertTrue(status["verified"])
+
+    def test_malformed_feishu_response_is_a_generic_remote_failure(self):
+        class MalformedResponse:
+            status = 200
+
+            def read(self):
+                return b"this is not JSON"
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, exc_type, exc_value, traceback):
+                return False
+
+        module = load_cli_module()
+        stderr = []
+        with patch("feishu_docs.urlopen", return_value=MalformedResponse()):
+            exit_code = module.main(
+                ["feishu-preflight"],
+                env={
+                    "FEISHU_APP_ID": "app-id",
+                    "FEISHU_APP_SECRET": "never-print-this-value",
+                    "FEISHU_WEEKLY_REPORT_FOLDER_TOKEN": "folder-token",
+                },
+                client_factory=lambda app_id, app_secret: module.FeishuDocsClient(
+                    app_id, app_secret, transport=module.UrllibTransport(), sleep=lambda _: None
+                ),
+                stderr=stderr.append,
+            )
+        self.assertEqual(exit_code, 1)
+        self.assertEqual(stderr, ["remote Feishu operation failed"])
+        self.assertNotIn("never-print-this-value", "\n".join(stderr))
 
 
 if __name__ == "__main__":
