@@ -1,6 +1,6 @@
 {
   "name": "graces-da-mowang",
-  "version": "1.12.1",
+  "version": "1.12.1+codex.local-20260821-102045",
   "description": "Grace's 大魔王 — an evidence-led social media operations agent for research, strategy, content planning, drafting, repurposing, and performance review, powered by AgentKey live data.",
   "author": {
     "name": "Grace Tang",
@@ -40,7 +40,8 @@
     "developerName": "Grace Tang",
     "category": "Data & Analytics",
     "capabilities": [
-      "Read"
+      "Read",
+      "Write"
     ],
     "websiteURL": "https://github.com/gracetang0925/graces-da-mowang",
     "defaultPrompt": [
