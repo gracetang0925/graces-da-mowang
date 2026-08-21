@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "skills" / "graces-da-mowang"
 
 from weekly_report_core import (
     BudgetLedger,
+    BudgetStateError,
     previous_week_bounds,
     render_weekly_report,
     validate_post_package,
@@ -49,6 +50,16 @@ class WeeklyReportCoreTests(unittest.TestCase):
         package["images"][0]["rights"] = "unknown"
         self.assertTrue(any(e.startswith("images:") for e in validate_post_package(package)))
 
+    def test_post_package_rejects_more_than_eight_tags_even_when_valid_tags_exist(self):
+        package = self.valid_post_package()
+        package["tags"] = package["tags"] + ["额外标签", "第九标签", "第十标签", "第十一标签"]
+        self.assertTrue(any(e.startswith("tags:") for e in validate_post_package(package)))
+
+    def test_post_package_rejects_non_string_tag_entries(self):
+        package = self.valid_post_package()
+        package["tags"] = package["tags"] + [None]
+        self.assertTrue(any(e.startswith("tags:") for e in validate_post_package(package)))
+
     @staticmethod
     def valid_report():
         return {
@@ -70,6 +81,13 @@ class WeeklyReportCoreTests(unittest.TestCase):
         for heading in ("本周一句话结论", "账号核心数据", "本周内容表现排行", "高表现候选样本", "账号定位问题及证据", "继续 / 停止 / 开始", "下周 7 天选题", "事实", "推断", "创意", "数据缺失、风险与置信度"):
             self.assertIn(heading, text)
 
+    def test_rendered_report_includes_patterns_section_content(self):
+        report = self.valid_report()
+        report["patterns"] = ["教程型标题带来更高收藏"]
+        text = render_weekly_report(report)
+        self.assertIn("## 模式与规律", text)
+        self.assertIn("教程型标题带来更高收藏", text)
+
     def test_budget_rejects_fourth_call_even_below_credit_cap(self):
         with TemporaryDirectory() as directory:
             ledger = BudgetLedger(Path(directory) / "budget.json")
@@ -82,3 +100,30 @@ class WeeklyReportCoreTests(unittest.TestCase):
             ledger = BudgetLedger(Path(directory) / "budget.json")
             ledger.record("week", "tool", Decimal("4.5"), "now")
             self.assertFalse(ledger.can_spend("week", Decimal("0.6")))
+
+    def test_budget_record_rejects_fourth_call_and_does_not_persist(self):
+        with TemporaryDirectory() as directory:
+            ledger = BudgetLedger(Path(directory) / "budget.json")
+            for i in range(3):
+                ledger.record("week", f"tool-{i}", Decimal("1"), f"t{i}")
+            with self.assertRaises(BudgetStateError):
+                ledger.record("week", "tool-3", Decimal("0.1"), "t3")
+            self.assertFalse(ledger.can_spend("week", Decimal("0")))
+
+    def test_budget_record_rejects_credit_overflow_and_does_not_persist(self):
+        with TemporaryDirectory() as directory:
+            ledger = BudgetLedger(Path(directory) / "budget.json")
+            ledger.record("week", "tool", Decimal("4.5"), "now")
+            with self.assertRaises(BudgetStateError):
+                ledger.record("week", "tool-2", Decimal("0.6"), "later")
+            self.assertFalse(ledger.can_spend("week", Decimal("0.6")))
+
+    def test_budget_rejects_malformed_negative_and_non_finite_state(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "budget.json"
+            path.write_text('{"weeks":{"negative":{"calls":-1,"credits":"0","records":[]}}}')
+            with self.assertRaises(BudgetStateError):
+                BudgetLedger(path).can_spend("negative", Decimal("0"))
+            path.write_text('{"weeks":{"nan":{"calls":0,"credits":"NaN","records":[]}}}')
+            with self.assertRaises(BudgetStateError):
+                BudgetLedger(path).can_spend("nan", Decimal("0"))

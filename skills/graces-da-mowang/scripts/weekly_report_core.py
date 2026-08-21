@@ -26,7 +26,7 @@ def validate_post_package(package: dict[str, object]) -> list[str]:
         if not isinstance(package.get(key), str) or not package[key].strip():
             errors.append(f"{key}: required")
     tags = package.get("tags")
-    if not isinstance(tags, list) or not (5 <= len([x for x in tags if isinstance(x, str) and x.strip()]) <= 8):
+    if not isinstance(tags, list) or not (5 <= len(tags) <= 8) or any(not isinstance(x, str) or not x.strip() for x in tags):
         errors.append("tags: require 5-8 non-empty tags")
     images = package.get("images")
     if not isinstance(images, list) or not images:
@@ -47,7 +47,7 @@ def validate_post_package(package: dict[str, object]) -> list[str]:
 _REPORT_SECTIONS = (
     ("本周一句话结论", "summary"), ("账号核心数据", "account_metrics"),
     ("本周内容表现排行", "content_ranking"), ("高表现候选样本", "viral_samples"),
-    ("账号定位问题及证据", "positioning"), ("继续 / 停止 / 开始", "actions"),
+    ("模式与规律", "patterns"), ("账号定位问题及证据", "positioning"), ("继续 / 停止 / 开始", "actions"),
     ("下周 7 天选题", "next_week_plan"), ("实验设计", "experiments"),
     ("事实", "facts"), ("推断", "inferences"), ("创意", "creative"),
     ("数据缺失、风险与置信度", "limitations"),
@@ -138,8 +138,23 @@ class BudgetLedger:
                     raise ValueError
                 if not isinstance(state.get("records"), list):
                     raise ValueError
-                Decimal(str(state.get("credits", "0")))
-                if not isinstance(state.get("calls"), int):
+                calls = state.get("calls")
+                if not isinstance(calls, int) or calls < 0:
+                    raise ValueError
+                credits = Decimal(str(state.get("credits", "0")))
+                if not credits.is_finite() or credits < 0:
+                    raise ValueError
+                if len(state["records"]) != calls:
+                    raise ValueError
+                record_total = Decimal("0")
+                for record in state["records"]:
+                    if not isinstance(record, dict):
+                        raise ValueError
+                    record_credits = Decimal(str(record.get("credits")))
+                    if not record_credits.is_finite() or record_credits < 0:
+                        raise ValueError
+                    record_total += record_credits
+                if record_total != credits:
                     raise ValueError
             return data
         except (OSError, json.JSONDecodeError, ValueError, InvalidOperation, TypeError) as exc:
@@ -150,19 +165,27 @@ class BudgetLedger:
             estimated = Decimal(estimated)
         except (InvalidOperation, TypeError, ValueError) as exc:
             raise ValueError("estimated must be a Decimal") from exc
+        if not estimated.is_finite():
+            raise BudgetStateError("estimated must be finite")
         if estimated < 0:
             raise ValueError("estimated must be non-negative")
         state = self._read()["weeks"].get(week_key, {"calls": 0, "credits": "0", "records": []})
         return state["calls"] < self.MAX_CALLS and Decimal(str(state["credits"])) + estimated <= self.MAX_CREDITS
 
     def record(self, week_key: str, tool: str, credits: Decimal, observed_at: str) -> None:
-        credits = Decimal(credits)
-        if credits < 0:
-            raise ValueError("credits must be non-negative")
+        try:
+            credits = Decimal(credits)
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise BudgetStateError("credits must be a Decimal") from exc
+        if not credits.is_finite() or credits < 0:
+            raise BudgetStateError("credits must be finite and non-negative")
         data = self._read()
         state = data["weeks"].setdefault(week_key, {"calls": 0, "credits": "0", "records": []})
+        current_credits = Decimal(str(state["credits"]))
+        if state["calls"] >= self.MAX_CALLS or current_credits + credits > self.MAX_CREDITS:
+            raise BudgetStateError(f"weekly budget exceeded: {week_key}")
         state["calls"] += 1
-        state["credits"] = str(Decimal(str(state["credits"])) + credits)
+        state["credits"] = str(current_credits + credits)
         state["records"].append({"tool": str(tool), "credits": str(credits), "observed_at": str(observed_at)})
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temp = self.path.with_name(self.path.name + f".{os.getpid()}.tmp")
