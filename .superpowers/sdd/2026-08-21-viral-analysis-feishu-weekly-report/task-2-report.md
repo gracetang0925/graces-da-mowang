@@ -40,3 +40,28 @@ Reviewed the public APIs against Task 2: only the listed Feishu routes are used;
 ## Concerns
 
 The client deliberately supports only the rendered weekly-report Markdown subset, not general Markdown. The future CLI must inject `UrllibTransport` explicitly and supply credentials from its approved configuration path; this module neither reads credentials nor makes requests unless its transport is called.
+
+## Fix round 1
+
+The retry budget now counts every original API-operation attempt, including the response that triggers its single allowed 401 refresh. Authentication is still counted separately. This prevents a `429 -> 401 -> 429 -> 429` sequence from issuing a fourth original request.
+
+RED before the retry-budget fix:
+
+```text
+python3 -m unittest tests.test_feishu_docs.FeishuDocsTests.test_retry_budget_spans_429_and_one_401_refresh -v
+FAIL: AssertionError: 4 != 3
+Ran 1 test
+FAILED (failures=1)
+```
+
+GREEN after the fix:
+
+```text
+python3 -m unittest tests.test_feishu_docs.FeishuDocsTests.test_retry_budget_spans_429_and_one_401_refresh -v
+Ran 1 test
+OK
+
+python3 -m unittest tests.test_feishu_docs -v
+Ran 14 tests
+OK
+```

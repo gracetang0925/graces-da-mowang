@@ -197,6 +197,23 @@ class FeishuDocsTests(unittest.TestCase):
         self.assertEqual(len(auth_attempts), 2)
         self.assertEqual(len(file_attempts), 2)
 
+    def test_retry_budget_spans_429_and_one_401_refresh(self):
+        transport = RecordingTransport([
+            ok_token_response("first"),
+            response(status=429),
+            response(status=401),
+            ok_token_response("second"),
+            response(status=429),
+            response(status=429),
+        ])
+        client = FeishuDocsClient("app-id", "app-secret", transport=transport, sleep=lambda _: None)
+        with self.assertRaises(FeishuApiError):
+            client.preflight("folder")
+        auth_attempts = [request for request in transport.requests if request.url.endswith("/tenant_access_token/internal")]
+        file_attempts = [request for request in transport.requests if request.url.endswith("/drive/v1/files")]
+        self.assertEqual(len(auth_attempts), 2)
+        self.assertEqual(len(file_attempts), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

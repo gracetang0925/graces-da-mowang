@@ -178,7 +178,8 @@ class FeishuDocsClient:
 
     def _send(self, method, path, *, json_body=None, params=None, with_auth=True) -> dict[str, object]:
         reauthenticated = False
-        retries = 0
+        operation_attempts = 0
+        request_attempts = 0
         while True:
             if with_auth and self._tenant_access_token is None:
                 self.authenticate()
@@ -191,11 +192,14 @@ class FeishuDocsClient:
                 params=params,
                 timeout=20,
             )
+            request_attempts += 1
+            if with_auth:
+                operation_attempts += 1
             status = response.status
             body = response.body if isinstance(response.body, dict) else {}
             if 200 <= status < 300 and body.get("code", 0) == 0:
                 return body
-            if with_auth and status == 401 and not reauthenticated:
+            if with_auth and status == 401 and not reauthenticated and operation_attempts < MAX_ATTEMPTS:
                 reauthenticated = True
                 self._tenant_access_token = None
                 self.authenticate()
@@ -204,9 +208,9 @@ class FeishuDocsClient:
                 raise PermissionDenied("Feishu request was denied")
             if status == 401:
                 raise Unauthorized("Feishu authentication was rejected")
-            if (status == 429 or status >= 500) and retries < MAX_ATTEMPTS - 1:
-                retries += 1
-                self._sleep(float(retries))
+            attempts = operation_attempts if with_auth else request_attempts
+            if (status == 429 or status >= 500) and attempts < MAX_ATTEMPTS:
+                self._sleep(float(attempts))
                 continue
             raise FeishuApiError(f"Feishu API request failed with status {status}")
 
