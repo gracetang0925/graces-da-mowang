@@ -40,6 +40,28 @@ Grace's 大魔王不是一个只会“写几句文案”的聊天机器人。它
 
 当前版本**不会直接登录或操作你的社媒账号**，也不会声称已经发布内容。自动定时发布、私信和评论操作需要后续接入各平台官方 API 或授权工具，并保留明确的人工确认。
 
+### 飞书周报（唯一获授权的写入范围）
+
+插件的 `Write` 能力仅用于用户明确授权的飞书目标文件夹：创建或更新小红书周报文档，不用于任何社媒账号写入。每周一 09:00（`Asia/Shanghai`）汇总上周一至周日，按精确标题
+`小红书运营周报｜文科生挑战AI世界｜YYYY-MM-DD—YYYY-MM-DD`
+执行幂等 upsert；同一标题只能对应一篇文档，发现重复时会停止。
+
+配置以下环境变量（App Secret 不会打印，也不通过命令行传入）：
+
+```bash
+export FEISHU_APP_ID="..."
+export FEISHU_APP_SECRET="..."
+export FEISHU_WEEKLY_REPORT_FOLDER_TOKEN="..."
+```
+
+写入前先运行预检：
+
+```bash
+python3 skills/graces-da-mowang/scripts/weekly_report.py feishu-preflight
+```
+
+每个自然周最多 3 次 AgentKey 调用、最多 5 credits；超出预算会跳过实时刷新并标注数据未刷新。小红书发布仍需对具体版本获得人工批准：点击发布前必须重新读取标题、正文、标签和图片数量（publishing readback gate），发布后仅只读打开成品并核验字段和链接，核验通过后才可报告成功。
+
 ## 工作流程
 
 ```mermaid
@@ -170,6 +192,7 @@ Grace operates the Xiaohongshu account [文科生挑战AI世界](https://www.xia
 - [x] Social strategy and content operations Skill
 - [x] Multi-platform content and review packages
 - [x] Measurement and experiment workflow
+- [x] Feishu weekly report generation with authorized-folder upsert
 - [ ] Brand memory and reusable voice profiles
 - [ ] Official publishing and scheduling integrations
 - [ ] Team approval dashboard

@@ -40,7 +40,8 @@
     "developerName": "Grace Tang",
     "category": "Data & Analytics",
     "capabilities": [
-      "Read"
+      "Read",
+      "Write"
     ],
     "websiteURL": "https://github.com/gracetang0925/graces-da-mowang",
     "defaultPrompt": [
