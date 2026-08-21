@@ -1,7 +1,7 @@
 interface:
   display_name: "Grace’s 大魔王"
   short_description: "社媒调研、策划、内容生成、审核与复盘的 AI 运营搭档"
-  default_prompt: "Use $graces-da-mowang to research my niche and create a one-week social media content plan."
+  default_prompt: "Use $graces-da-mowang to research comparable posts and create a seven-day social media plan for my niche."
 
 dependencies:
   tools:
