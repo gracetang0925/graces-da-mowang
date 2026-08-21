@@ -122,6 +122,14 @@ class FeishuDocsTests(unittest.TestCase):
         self.assertEqual(result.action, "created")
         self.assertEqual(result.document_id, "doc-new")
 
+    def test_upsert_ignores_same_named_non_docx_folder_entry(self):
+        responses = create_flow_responses()
+        responses[1] = folder_response([{"name": "weekly-title", "token": "folder-entry", "type": "folder"}])
+        client = FeishuDocsClient("app-id", "app-secret", transport=RecordingTransport(responses), sleep=lambda _: None)
+        result = client.upsert_markdown("folder", "weekly-title", "## 事实\n内容")
+        self.assertEqual(result.action, "created")
+        self.assertEqual(result.document_id, "doc-new")
+
     def test_upsert_replaces_children_when_exact_title_exists(self):
         transport = RecordingTransport(update_flow_responses())
         client = FeishuDocsClient("app-id", "app-secret", transport=transport, sleep=lambda _: None)

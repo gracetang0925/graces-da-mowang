@@ -161,7 +161,10 @@ class FeishuDocsClient:
         self._list_folder(folder_token)
 
     def upsert_markdown(self, folder_token: str, title: str, markdown: str) -> UpsertResult:
-        matches = [file for file in self._list_folder(folder_token) if file.get("name") == title]
+        matches = [
+            file for file in self._list_folder(folder_token)
+            if file.get("name") == title and file.get("type") == "docx"
+        ]
         if len(matches) > 1:
             raise DuplicateWeeklyDocument("multiple Feishu files have the requested weekly title")
         blocks = markdown_to_blocks(markdown)
